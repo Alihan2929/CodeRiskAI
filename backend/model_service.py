@@ -1,49 +1,43 @@
-"""Model, rapor ve ornek veri islemleri (FastAPI'den bagimsiz).
+"""
+Model islemleri: modeli yukleme, tahmin yapma, rapor dosyalarini okuma.
 
-models/ ve reports/ klasorlerindeki mevcut dosyalari kullanir;
-proje klasoru nereden calistirilirsa calistirilsin yollar dogru kalir.
+Random Forest modeli, Defectors veri setinden (acik kaynak Python projeleri)
+uretilen metot duzeyi verisiyle src/defectors/train.py ile egitilip models/
+klasorune kaydedildi.
+Sunucu modeli yeniden egitmez; sadece yukler ve tahmin yapar.
 """
 
 import csv
 import math
-import random
-import sys
 from pathlib import Path
 
 import joblib
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+MODEL_PATH = ROOT / "models" / "defectors_model.joblib"
+REPORTS_DIR = ROOT / "reports" / "defectors"
+SAMPLE_PATH = ROOT / "data" / "processed" / "defectors" / "time" / "test.parquet"
 
-MODEL_PATH = ROOT / "models" / "coderisk_model.joblib"
-METADATA_PATH = ROOT / "models" / "coderisk_metadata.joblib"
-REPORTS_DIR = ROOT / "reports"
-TEST_PATH = ROOT / "data" / "processed" / "test.csv"
-
-_cache = {}
+# Model ilk istekte yuklenir, sonra bellekte tutulur
+loaded_model = None
+loaded_metadata = None
 
 
-def _load():
-    """Model ve metadata dosyalarini bir kez yukler."""
-    if not _cache:
-        for path in (MODEL_PATH, METADATA_PATH):
-            if not path.exists():
-                raise FileNotFoundError(f"Dosya bulunamadi: {path.name}")
-        _cache["model"] = joblib.load(MODEL_PATH)
-        _cache["metadata"] = joblib.load(METADATA_PATH)
-    return _cache["model"], _cache["metadata"]
+def load_model():
+    global loaded_model, loaded_metadata
+    if loaded_model is None:
+        if not MODEL_PATH.exists():
+            raise FileNotFoundError(
+                "Model dosyasi bulunamadi. Once src/defectors/build_dataset.py ve "
+                "src/defectors/train.py calistir.")
+        saved = joblib.load(MODEL_PATH)
+        loaded_model, loaded_metadata = saved["model"], saved["metadata"]
+    return loaded_model, loaded_metadata
 
 
-def _read_csv(name):
-    path = REPORTS_DIR / name
-    if not path.exists():
-        return []
-    with path.open(encoding="utf-8-sig", newline="") as handle:
-        return list(csv.DictReader(handle))
-
-
-def _num(value):
+def to_number(value):
+    """Degeri sayiya cevirir. Gecersizse (bos, metin, sonsuz) None dondurur."""
     try:
         number = float(value)
     except (TypeError, ValueError):
@@ -51,58 +45,111 @@ def _num(value):
     return number if math.isfinite(number) else None
 
 
+def read_report(file_name):
+    path = REPORTS_DIR / file_name
+    if not path.exists():
+        return []
+    with open(path, encoding="utf-8-sig", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def get_risk_level(probability, cutoffs):
+    """Risk seviyesi: dogrulama verisindeki ortancanin alti Dusuk, ortanca ile
+    karar esigi arasi Orta, karar esiginin ustu Yuksek, en riskli %5 Cok yuksek.
+    Boylece "Kusurlu" denen her metot en az Yuksek gorunur."""
+    if probability >= cutoffs["cok_yuksek"]:
+        return "Cok yuksek"
+    if probability >= cutoffs["yuksek"]:
+        return "Yuksek"
+    if probability >= cutoffs["orta"]:
+        return "Orta"
+    return "Dusuk"
+
+
 def get_model_info():
-    """Arayuzdeki 'Genel Bakis' ve 'Model' sayfalari icin ozet bilgi."""
-    _, metadata = _load()
+    """Genel Bakis sayfasinda gosterilen bilgiler."""
+    _, metadata = load_model()
 
-    final_rows = _read_csv("final_test_results.csv")
-    final = {}
-    if final_rows:
-        final = {key: _num(value) for key, value in final_rows[0].items()}
+    final_results = {}
+    rows = read_report("final_test_results.csv")
+    if rows:
+        final_results = {key: to_number(value) for key, value in rows[0].items()}
 
-    comparison = [
-        {key: _num(value) for key, value in row.items()}
-        for row in _read_csv("threshold_comparison.csv")
-    ]
+    threshold_comparison = [{k: to_number(v) for k, v in row.items()}
+                            for row in read_report("validation_threshold_comparison.csv")]
 
-    importance = []
-    for row in _read_csv("feature_importance.csv"):
-        values = list(row.values())
-        importance.append({"feature": values[0], "importance": _num(values[1])})
-    importance.sort(key=lambda item: item["importance"] or 0, reverse=True)
+    feature_importance = [{"feature": row["feature"], "importance": to_number(row["importance"])}
+                          for row in read_report("feature_importance.csv")]
+    feature_importance.sort(key=lambda item: item["importance"] or 0, reverse=True)
 
     return {
-        "model_name": metadata.get("model_name", "RandomForestClassifier"),
+        "model_name": metadata["model_name"],
+        "dataset": metadata.get("dataset"),
         "threshold": float(metadata["threshold"]),
+        "risk_cutoffs": metadata["risk_cutoffs"],
         "features": list(metadata["feature_names"]),
-        "final_results": final,
-        "threshold_comparison": comparison,
-        "feature_importance": importance,
+        "train_methods": metadata.get("train_methods"),
+        "train_projects": metadata.get("train_projects"),
+        "final_results": final_results,
+        "threshold_comparison": threshold_comparison,
+        "feature_importance": feature_importance,
     }
 
 
-def predict(metrics):
-    """21 metrikten kusur riskini tahmin eder (src/predict.py kullanilir)."""
-    from src.predict import predict_defect
+def _predict_table(table):
+    model, metadata = load_model()
+    threshold = float(metadata["threshold"])
+    cutoffs = metadata["risk_cutoffs"]
+    probabilities = model.predict_proba(table[metadata["feature_names"]].astype(float))[:, 1]
+    predictions = []
+    for probability in probabilities:
+        probability = float(probability)
+        predictions.append({
+            "defect_probability": round(probability * 100, 2),
+            "risk_level": get_risk_level(probability, cutoffs),
+            "ml_prediction": "Kusurlu" if probability >= threshold else "Kusursuz",
+        })
+    return predictions
 
-    model, metadata = _load()
+
+def predict(metrics):
+    """Elle girilen metrikler icin tek tahmin (/api/predict)."""
+    _, metadata = load_model()
     clean = {}
-    for name, value in metrics.items():
-        number = _num(value)
+    for name in metadata["feature_names"]:
+        if name not in metrics:
+            raise ValueError(f"Eksik metrik: '{name}'.")
+        number = to_number(metrics[name])
         if number is None:
             raise ValueError(f"'{name}' sayisal bir deger olmali.")
         clean[name] = number
-    return predict_defect(clean, model, metadata)
+    result = _predict_table(pd.DataFrame([clean]))[0]
+    result["threshold"] = float(metadata["threshold"])
+    return result
+
+
+def predict_many(metric_rows):
+    """Kod Analizi: bircok metot icin tek seferde tahmin.
+
+    Dondurur: (tahmin_listesi, karar_esigi, risk_esikleri)
+    """
+    _, metadata = load_model()
+    threshold = float(metadata["threshold"])
+    if not metric_rows:
+        return [], threshold, metadata["risk_cutoffs"]
+    return _predict_table(pd.DataFrame(metric_rows)), threshold, metadata["risk_cutoffs"]
 
 
 def get_sample():
-    """Test verisinden rastgele bir kayit dondurur (gercek etiketiyle)."""
-    _, metadata = _load()
-    if not TEST_PATH.exists():
-        raise FileNotFoundError("data/processed/test.csv bulunamadi.")
-    with TEST_PATH.open(encoding="utf-8-sig", newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    row = random.choice(rows)
-    metrics = {name: _num(row[name]) for name in metadata["feature_names"]}
-    actual = str(row.get("defects", "")).strip().lower() in {"true", "1", "1.0"}
-    return {"metrics": metrics, "actual_defect": actual}
+    """Test verisinden rastgele bir metot ve gercek etiketi."""
+    _, metadata = load_model()
+    if not SAMPLE_PATH.exists():
+        raise FileNotFoundError("data/processed/defectors/time/test.parquet bulunamadi.")
+    row = pd.read_parquet(SAMPLE_PATH).sample(n=1).iloc[0]
+    return {
+        "repo": row["repo"],
+        "file": row["filepath"],
+        "method": row["qualname"],
+        "metrics": {name: to_number(row[name]) for name in metadata["feature_names"]},
+        "actual_defect": bool(row["label"]),
+    }

@@ -300,7 +300,6 @@ button { cursor: pointer; }
 .grid { display: grid; gap: 18px; }
 .g4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .g2 { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
-.g-form { grid-template-columns: minmax(0, 1.55fr) minmax(320px, 1fr); align-items: start; }
 .mt { margin-top: 18px; }
 
 .note {
@@ -495,7 +494,7 @@ tr.cur td:first-child { color: var(--accent-ink); font-weight: 700; }
 }
 .scope span.off { color: var(--ink-3); background: var(--surface-3); }
 
-.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
 .stat { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
 .stat small { font-size: 11.5px; color: var(--ink-2); font-weight: 600; }
 .stat b { display: block; font: 700 26px var(--display); letter-spacing: -0.03em; margin-top: 4px; color: var(--ink); }
@@ -527,7 +526,7 @@ tr.cur td:first-child { color: var(--accent-ink); font-weight: 700; }
 .hist { display: grid; gap: 10px; }
 .hist-i {
   display: grid;
-  grid-template-columns: 1fr repeat(4, auto);
+  grid-template-columns: 1fr repeat(5, auto);
   gap: 24px;
   align-items: center;
   padding: 16px 20px;
@@ -557,40 +556,7 @@ tr.cur td:first-child { color: var(--accent-ink); font-weight: 700; }
 .big-empty h2 { font: 700 19px var(--display); }
 .big-empty p { color: var(--ink-2); margin: 8px auto 20px; max-width: 420px; font-size: 13.5px; }
 
-/* ───── Model & Predict ───── */
-.fgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; }
-.fld label { display: block; font: 600 11px var(--mono); color: var(--ink-3); margin-bottom: 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.fld input {
-  width: 100%;
-  height: 38px;
-  border: 1px solid var(--line-2);
-  background: var(--surface-2);
-  border-radius: 10px;
-  padding: 0 11px;
-  font: 600 13px var(--mono);
-  outline: none;
-  transition: 0.15s ease;
-}
-.fld input:focus { border-color: var(--accent); background: var(--surface); }
-.acts { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
-.side { position: sticky; top: 32px; }
-.res-empty { text-align: center; padding: 36px 14px; color: var(--ink-3); }
-.res-empty .ic { width: 48px; height: 48px; border-radius: 14px; margin: 0 auto 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--ink-3); }
-.res-empty .ic svg { width: 22px; height: 22px; }
-.res-empty b { display: block; color: var(--ink); font-size: 14.5px; margin-bottom: 4px; }
-.res-empty span { font-size: 12.5px; }
-.res { animation: fadeSlide 0.35s cubic-bezier(0.16, 1, 0.3, 1) both; }
-.res-ring { position: relative; width: 164px; height: 164px; margin: 6px auto 18px; }
-.res-ring .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
-.res-ring .c b { font: 700 36px/1 var(--display); letter-spacing: -0.04em; }
-.res-ring .c small { font-size: 11px; font-weight: 600; color: var(--ink-3); margin-top: 6px; }
-.res-badges { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
-.res-badges .badge { font-size: 12px; padding: 5px 12px; }
-.meter { position: relative; height: 10px; border-radius: 6px; background: var(--surface-2); margin: 22px 0 9px; padding: 2px; }
-.meter > span { display: block; height: 100%; border-radius: 4px; transition: width 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-.meter > i { position: absolute; top: -5px; bottom: -5px; width: 3px; background: var(--ink); border-radius: 3px; }
-.meter-n { font-size: 11px; color: var(--ink-3); text-align: center; }
-.actual { margin-top: 14px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--ink-2); padding: 11px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); }
+/* ───── Model bilgi kartları ───── */
 .mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .mini .card { padding: 18px 20px; }
 .mini small { font-size: 11.5px; color: var(--ink-3); font-weight: 600; }
@@ -635,8 +601,7 @@ footer {
 
 @media (max-width: 1120px) {
   .g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .g2, .g-form { grid-template-columns: 1fr; }
-  .side { position: static; }
+  .g2 { grid-template-columns: 1fr; }
 }
 @media (max-width: 860px) {
   body { flex-direction: column; }
@@ -697,10 +662,6 @@ footer {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
           Raporlar
         </button>
-        <button data-page="models">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
-          Model &amp; Tahmin
-        </button>
       </nav>
     </div>
   </div>
@@ -728,15 +689,15 @@ footer {
         <div>
           <span class="eyebrow">Software Quality Analytics</span>
           <h1>Kodunuzdaki riski <em>veriyle</em> görün.</h1>
-          <p>NASA JM1 veri setiyle eğitilen kusur tahmin modelinin gerçek test sonuçları ve statik kod analizi araçları tek platformda.</p>
+          <p>Defectors veri setindeki açık kaynak Python projeleriyle metot düzeyinde eğitilen kusur tahmin modelinin test sonuçları. Kod Analizi sayfasında bu model, yüklediğiniz Python kodundaki her metot için risk skoru üretir.</p>
         </div>
         <button class="btn accent" id="goScan">Yeni analiz başlat →</button>
       </div>
 
       <div class="grid g4">
         <div class="card kpi">
-          <div class="kpi-top"><small>Doğruluk</small><span data-ring="acc"></span></div>
-          <div><b id="mAcc" class="sk">00.0%</b><span>Test kümesi · karar eşiğinde</span></div>
+          <div class="kpi-top"><small>PR-AUC</small><span data-ring="acc"></span></div>
+          <div><b id="mAcc" class="sk">0.00</b><span id="mAccSub">Test kümesi · kusurlu metot oranı = şans düzeyi</span></div>
         </div>
         <div class="card kpi">
           <div class="kpi-top"><small>Precision</small><span data-ring="prec"></span></div>
@@ -752,13 +713,18 @@ footer {
         </div>
       </div>
 
+      <div class="mini mt">
+        <div class="card"><small>Model ailesi</small><b id="mdlName">—</b></div>
+        <div class="card"><small>Özellik sayısı</small><b id="mdlFeat">—</b></div>
+        <div class="card"><small>Karar eşiği</small><b id="mdlThr">—</b></div>
+      </div>
       <div class="grid g2 mt">
         <div class="card col">
           <div class="card-h"><div><h2>Özellik önemleri</h2><p>Model kararında en etkili 10 metrik</p></div><span class="tag">RANDOM FOREST</span></div>
           <div id="importance"><div class="empty">Model bilgisi yükleniyor…</div></div>
         </div>
         <div class="card">
-          <div class="card-h"><div><h2>Eşik karşılaştırması</h2><p>Eşik değiştikçe dengenin kayma eğrisi</p></div><span class="tag">TEST</span></div>
+          <div class="card-h"><div><h2>Eşik karşılaştırması</h2><p>Doğrulama verisinde eşiğe göre denge · karar eşiği burada seçilir</p></div><span class="tag">DOĞRULAMA</span></div>
           <div class="chart" id="thrChart"><div class="empty">Yükleniyor…</div></div>
           <div class="legend" id="thrLegend"></div>
           <div class="tbl-wrap">
@@ -778,18 +744,18 @@ footer {
         <div>
           <span class="eyebrow">Project Scanner</span>
           <h1>Projenizi <em>yükleyin</em>, karmaşıklığı görün.</h1>
-          <p>Kaynak kod dosyalarınızı veya ZIP arşivinizi yükleyin. Python analiz motoru dosya ve metot karmaşıklıklarını anında çıkarsın.</p>
+          <p>Python dosyalarınızı veya ZIP arşivinizi yükleyin. Analiz motoru dosya ve metot karmaşıklıklarını çıkarsın, ML modeli her metot için kusur riski hesaplasın.</p>
         </div>
       </div>
 
       <div class="grid g2">
         <div class="card">
-          <div class="card-h"><div><h2>Proje yükle</h2><p>Kod dosyaları veya ZIP arşivi</p></div><span class="tag">ÇOKLU DİL · .ZIP</span></div>
+          <div class="card-h"><div><h2>Proje yükle</h2><p>Python dosyaları veya ZIP arşivi</p></div><span class="tag">PYTHON · .ZIP</span></div>
           <div class="drop" id="drop">
             <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg></div>
             <h3>Dosyalarını buraya sürükle</h3>
-            <p>veya cihazından seç · kaynak kod dosyaları ve .zip</p>
-            <input type="file" id="fileInput" accept=".java,.py,.c,.h,.cpp,.cc,.hpp,.cs,.js,.ts,.go,.php,.rb,.swift,.kt,.scala,.rs,.lua,.zip" multiple hidden>
+            <p>veya cihazından seç · .py dosyaları ve .zip</p>
+            <input type="file" id="fileInput" accept=".py,.zip" multiple hidden>
             <button class="btn" id="pick">Dosya seç</button>
           </div>
           <div class="files" id="fileList"></div>
@@ -803,14 +769,14 @@ footer {
             <div><i style="background:var(--accent)"></i>Dosya ve metot metrikleri<span>AKTİF</span></div>
             <div><i style="background:var(--accent-2)"></i>Cyclomatic complexity (Karmaşıklık)<span>AKTİF</span></div>
             <div><i style="background:var(--warn)"></i>Uzun metot / dosya uyarıları<span>AKTİF</span></div>
-            <div><i style="background:var(--bad)"></i>ML kusur riski<span class="off">MODEL SEKMESİ</span></div>
+            <div><i style="background:var(--bad)"></i>ML kusur riski (Python, metot bazında)<span>AKTİF</span></div>
           </div>
-          <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>JM1 modeli C metrikleriyle eğitilmiştir. Java ve diğer diller için uyumluluk doğrulanmadan ML sonucu doğrudan geçerli bir olasılık sayılmamalıdır.</span></div>
+          <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span>ML modeli Defectors veri setindeki Python projeleriyle eğitilmiştir. Yüklenen Python kodundan eğitimdekiyle aynı metrikler, aynı kodla hesaplanır.</span></div>
         </div>
       </div>
 
       <div class="card mt" id="scanResult" style="display:none">
-        <div class="card-h"><div><h2>Analiz sonucu</h2><p id="scanSub">Statik analiz raporu</p></div><span class="tag">STATİK ANALİZ</span></div>
+        <div class="card-h"><div><h2>Analiz sonucu</h2><p id="scanSub">Statik analiz raporu</p></div><span class="tag">STATİK ANALİZ + ML</span></div>
         <div id="scanBody"></div>
       </div>
     </section>
@@ -828,45 +794,6 @@ footer {
       <div id="histBody"></div>
     </section>
 
-    <!-- ═════════ MODEL VE TAHMİN ═════════ -->
-    <section class="page" id="models">
-      <div class="hero">
-        <div>
-          <span class="eyebrow">Model &amp; Prediction</span>
-          <h1>Kusur riskini <em>hesaplayın</em>.</h1>
-          <p>Metrik değerlerini girerek olası hata risk skoru çıkarın. Model NASA JM1 veri setiyle eğitilmiştir.</p>
-        </div>
-      </div>
-
-      <div class="mini">
-        <div class="card"><small>Model ailesi</small><b id="mdlName">—</b></div>
-        <div class="card"><small>Özellik sayısı</small><b id="mdlFeat">—</b></div>
-        <div class="card"><small>Karar eşiği</small><b id="mdlThr">—</b></div>
-      </div>
-
-      <div class="grid g-form mt">
-        <div class="card">
-          <div class="card-h"><div><h2>Metrikle risk tahmini</h2><p>Manuel değer girin veya test setinden örnek çekin</p></div><span class="tag">JM1 DATASET</span></div>
-          <div class="fgrid" id="featureForm"><div class="empty" style="grid-column:1/-1">Model yükleniyor…</div></div>
-          <div class="acts">
-            <button class="btn" id="sampleBtn" disabled>Rastgele örnek</button>
-            <button class="btn ghost" id="resetBtn" disabled>Sıfırla</button>
-            <button class="btn accent" id="predictBtn" disabled style="margin-left:auto">Tahmin et</button>
-          </div>
-          <div class="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v5h1"/></svg><span>Model C kodlarından elde edilen NASA JM1 verileriyle hazırlanmıştır. Üretilen çıktı kesin hata olasılığı değil, nispi risk skorudur.</span></div>
-        </div>
-
-        <div class="card side">
-          <div class="card-h"><div><h2>Sonuç</h2><p>Modelin tahmin çıktısı</p></div></div>
-          <div id="result">
-            <div class="res-empty">
-              <div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
-              <b>Henüz tahmin yapılmadı</b><span>Metrikleri girip “Tahmin et” butonuna basın.</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer>
@@ -878,11 +805,21 @@ footer {
 <div class="toast" id="toast" role="status" aria-live="polite"><b id="toastT"></b><span id="toastM"></span></div>
 
 <script>
-const API_BASE = "https://coderiskai-api.onrender.com";
-const PAGES = ["overview", "analysis", "reports", "models"];
+// Arayüz backend ile aynı sunucudan yayınlandığında istekler aynı adrese gider.
+// Dosya doğrudan açılırsa (file://) yerel geliştirme sunucusu kullanılır.
+// Vercel'de (backend'den ayrı) yayınlandığında canlı Render backend'i kullanılır.
+// Farklı bir backend için sayfada window.CODERISK_API tanımlanabilir.
+const RENDER_API = "https://coderiskai-api.onrender.com";
+const API_BASE = window.CODERISK_API
+  || (location.protocol === "file:" ? "http://127.0.0.1:8000"
+  : location.hostname.endsWith(".vercel.app") ? RENDER_API : "");
+const PAGES = ["overview", "analysis", "reports"];
 const $ = (id) => document.getElementById(id);
 
-/* ───── DOM Yardımcıları ───── */
+/* ───── DOM Yardımcıları ─────
+   h("div", { class: "kutu", text: "merhaba" }, cocuk1, cocuk2) bir HTML elemanı oluşturur.
+   Metni textContent ile yazdığı için dosya adlarındaki özel karakterler HTML olarak
+   çalıştırılamaz (XSS güvenliği). */
 function h(tag, props, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
@@ -977,11 +914,11 @@ const KPI = { acc: ["mAcc", "var(--accent)"], prec: ["mPrec", "var(--ok)"], rec:
 
 function renderKpi() {
   const f = modelInfo.final_results || {};
-  const vals = { acc: f.accuracy, prec: f.precision, rec: f.recall, auc: f.roc_auc };
+  const vals = { acc: f.pr_auc, prec: f.precision, rec: f.recall, auc: f.roc_auc };
   for (const [key, [id, color]] of Object.entries(KPI)) {
     const el = $(id);
     el.classList.remove("sk");
-    el.textContent = key === "auc" ? num2(vals[key]) : pct(vals[key]);
+    el.textContent = key === "auc" || key === "acc" ? num2(vals[key]) : pct(vals[key]);
     const holder = document.querySelector(`[data-ring="${key}"]`);
     holder.replaceChildren(ring(vals[key], { color }));
   }
@@ -1055,15 +992,19 @@ function renderThresholds() {
 
 function renderModel() {
   renderKpi(); renderImportance(); renderThresholds();
-  $("mdlName").textContent = modelInfo.model_name || "—";
+  // "RandomForestClassifier" kartta sığmadığı için kısa adını gösteriyoruz
+  const modelName = modelInfo.model_name || "—";
+  $("mdlName").textContent = modelName === "RandomForestClassifier" ? "Random Forest" : modelName;
+  const base = (modelInfo.final_results || {}).base_rate;
+  if (Number.isFinite(base)) $("mAccSub").textContent = `Test kümesi · şans düzeyi ${num2(base)}`;
+  $("mdlName").title = modelName;
   $("mdlFeat").textContent = (modelInfo.features || []).length;
   $("mdlThr").textContent = num2(modelInfo.threshold);
-  buildForm();
 }
 
 /* ═════════ KOD ANALİZİ LOGIC ═════════ */
 let selected = [];
-const EXT_RE = /\.(java|py|c|h|cpp|cc|hpp|cs|js|ts|go|php|rb|swift|kt|scala|rs|lua|zip)$/i;
+const EXT_RE = /\.(py|zip)$/i;
 const fmtSize = (n) => (n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(1) + " KB" : (n / 1048576).toFixed(1) + " MB");
 
 function addFiles(files) {
@@ -1099,54 +1040,205 @@ function complexityStyle(v) {
   return ["var(--ok)", "b-ok"];
 }
 
+/* Risk seviyeleri: backend'den gelen ad -> [ekranda görünen ad, CSS sınıfı] */
+const LEVELS = {
+  "Dusuk": ["Düşük", "b-ok"],
+  "Orta": ["Orta", "b-warn"],
+  "Yuksek": ["Yüksek", "b-hot"],
+  "Cok yuksek": ["Çok yüksek", "b-bad"],
+};
+
+/* ───── Analiz sonucu ekranı ─────
+   Backend'den gelen sonuç:
+     data.summary -> proje özeti (dosya sayısı, metot sayısı, riskli metot sayısı ...)
+     data.files   -> dosya listesi
+     data.methods -> metot listesi (ML tahminleri burada: defect_probability, risk_level, ml_prediction)
+     data.ml      -> model çalıştı mı, karar eşiği, hata mesajı
+*/
+
+// Risk seviyesi backend'den gelir (backend/model_service.py get_risk_level):
+// ortancanın altı Düşük, ortanca–karar eşiği Orta, karar eşiğinin üstü Yüksek, en riskli %5 Çok yüksek.
+
+// Renkli yüzde etiketi, örn. "%76.0"
+function riskBadge(probability, level) {
+  if (probability == null) {
+    return h("span", { class: "badge b-mute", text: "—" });
+  }
+  const levelInfo = LEVELS[level] || [level, "b-warn"];
+  const levelName = levelInfo[0];
+  const cssClass = levelInfo[1];
+  return h("span", {
+    class: "badge " + cssClass,
+    title: levelName + " risk",
+    text: "%" + Number(probability).toFixed(1),
+  });
+}
+
+// Basit tablo oluşturucu: başlıklar + satırlar
+function makeTable(headers, tbody) {
+  const headerCells = headers.map((header) => h("th", { class: header.numeric ? "m" : null, text: header.text }));
+  return h("div", { class: "tbl-wrap" },
+    h("table", null, h("thead", null, h("tr", null, headerCells)), tbody));
+}
+
+// 1) Üstteki özet kartları
+function renderSummaryCards(summary, hasMl) {
+  const cards = [
+    ["Kaynak dosya", summary.file_count],
+    ["Toplam metot", summary.method_count],
+    ["Uzun dosya", summary.long_file_count],
+    ["Karmaşık metot", summary.complex_method_count],
+  ];
+  if (hasMl) {
+    cards.push(["Riskli metot (ML)", summary.risky_method_count]);
+    cards.push(["Ort. kusur olasılığı", "%" + Number(summary.avg_defect_probability).toFixed(1)]);
+  }
+
+  const container = h("div", { class: "stats" });
+  for (const [label, value] of cards) {
+    container.append(h("div", { class: "stat" },
+      h("small", { text: label }),
+      h("b", { text: value ?? "—" })));
+  }
+  return container;
+}
+
+// 2) Dosya tablosu (arama kutusuyla)
+function renderFileTable(files, hasMl) {
+  const MAX_ROWS = 50;
+
+  // ML varsa en riskli dosya en üstte, yoksa en karmaşık dosya en üstte
+  const sortedFiles = files.slice().sort((a, b) => {
+    if (hasMl) {
+      const riskDiff = (b.max_defect_probability ?? -1) - (a.max_defect_probability ?? -1);
+      if (riskDiff !== 0) return riskDiff;
+    }
+    return b.max_method_complexity - a.max_method_complexity;
+  });
+  const highestComplexity = Math.max(1, ...sortedFiles.map((f) => f.max_method_complexity || 0));
+
+  const tbody = h("tbody");
+  const rowCountText = h("span", { class: "hint" });
+
+  function fillRows(searchText) {
+    tbody.replaceChildren();
+    const term = searchText.trim().toLowerCase();
+    const matching = sortedFiles.filter((f) =>
+      term === "" || f.file.toLowerCase().includes(term) || (f.language || "").toLowerCase().includes(term));
+
+    for (const file of matching.slice(0, MAX_ROWS)) {
+      const complexity = file.max_method_complexity || 0;
+      const [barColor, badgeClass] = complexityStyle(complexity);
+      const barWidth = (complexity / highestComplexity) * 100;
+
+      let warningCell;
+      if (file.warnings && file.warnings.length > 0) {
+        warningCell = h("div", { class: "warns" }, file.warnings.map((w) => h("span", { class: "badge b-warn", text: w })));
+      } else {
+        warningCell = h("span", { class: "badge b-ok", text: "Temiz" });
+      }
+
+      const cells = [
+        h("td", null, h("span", { class: "path", text: file.file })),
+        h("td", null, h("span", { class: "badge b-mute", text: (file.language || "—").toUpperCase() })),
+        h("td", { class: "m", text: file.non_empty_lines ?? "—" }),
+        h("td", { class: "m", text: file.method_count ?? "—" }),
+        h("td", null, h("div", { class: "cx" },
+          h("div", { class: "bar" }, h("span", { style: `width:${barWidth}%;background:${barColor}` })),
+          h("span", { class: "badge " + badgeClass, text: complexity }))),
+      ];
+      if (hasMl) {
+        const probability = file.max_defect_probability;
+        cells.push(h("td", null, riskBadge(probability, file.max_risk_level)));
+      }
+      cells.push(h("td", null, warningCell));
+      tbody.append(h("tr", null, cells));
+    }
+
+    if (matching.length === 0) {
+      tbody.append(h("tr", null, h("td", { colspan: hasMl ? "7" : "6", class: "empty", text: "Eşleşen dosya yok." })));
+    }
+    if (matching.length > MAX_ROWS) {
+      rowCountText.textContent = `${MAX_ROWS} / ${matching.length} dosya gösteriliyor`;
+    } else {
+      rowCountText.textContent = `${matching.length} dosya`;
+    }
+  }
+
+  const searchBox = h("input", { class: "search", type: "search", placeholder: "Dosya veya dil ara…", "aria-label": "Dosya ara" });
+  searchBox.addEventListener("input", () => fillRows(searchBox.value));
+
+  const headers = [
+    { text: "Dosya" }, { text: "Dil" }, { text: "Satır", numeric: true },
+    { text: "Metot", numeric: true }, { text: "En yüksek karmaşıklık" },
+  ];
+  if (hasMl) headers.push({ text: "En yüksek ML riski" });
+  headers.push({ text: "Uyarı" });
+
+  fillRows("");
+  return [h("div", { class: "tools" }, searchBox, rowCountText), makeTable(headers, tbody)];
+}
+
+// 3) En riskli 15 metot (ML tahmini)
+function renderRiskyMethods(methods, threshold) {
+  const topMethods = methods
+    .filter((m) => m.defect_probability != null)
+    .sort((a, b) => b.defect_probability - a.defect_probability)
+    .slice(0, 15);
+
+  const tbody = h("tbody");
+  for (const method of topMethods) {
+    const predictionClass = method.ml_prediction === "Kusurlu" ? "b-bad" : "b-ok";
+    tbody.append(h("tr", null,
+      h("td", null, h("span", { class: "path", text: `${method.file}:${method.start_line}` })),
+      h("td", null, h("span", { class: "path", text: method.method })),
+      h("td", { class: "m", text: method.lines }),
+      h("td", { class: "m", text: method.cyclomatic_complexity }),
+      h("td", null, riskBadge(method.defect_probability, method.risk_level)),
+      h("td", null, h("span", { class: "badge " + predictionClass, text: method.ml_prediction }))));
+  }
+  if (topMethods.length === 0) {
+    tbody.append(h("tr", null, h("td", { colspan: "6", class: "empty", text: "Puanlanacak metot bulunamadı." })));
+  }
+
+  let thresholdText = "";
+  if (threshold != null) {
+    thresholdText = `Karar eşiği %${Math.round(threshold * 100)} · ilk ${topMethods.length} metot`;
+  }
+  const headers = [
+    { text: "Konum" }, { text: "Metot" }, { text: "Satır", numeric: true },
+    { text: "v(g)", numeric: true }, { text: "Kusur olasılığı" }, { text: "Tahmin" },
+  ];
+  return h("div", { class: "mt" },
+    h("div", { class: "tools" }, h("b", { text: "En riskli metotlar (ML)" }), h("span", { class: "hint", text: thresholdText })),
+    makeTable(headers, tbody));
+}
+
+// Tüm sonuç ekranını çizer
 function renderScan(data) {
   const body = $("scanBody");
   body.replaceChildren();
-  const s = data.summary || {};
-  const stats = h("div", { class: "stats" });
-  [["Kaynak dosya", s.file_count], ["Toplam metot", s.method_count], ["Uzun dosya", s.long_file_count], ["Karmaşık metot", s.complex_method_count]]
-    .forEach(([label, v]) => stats.append(h("div", { class: "stat" }, h("small", { text: label }), h("b", { text: v ?? "—" }))));
-  body.append(stats);
 
-  const files = (data.files || []).slice().sort((a, b) => b.max_method_complexity - a.max_method_complexity);
-  const maxC = Math.max(...files.map((f) => f.max_method_complexity || 0), 1);
-  const tbody = h("tbody");
-  const count = h("span", { class: "hint" });
-  const LIMIT = 50;
+  const summary = data.summary || {};
+  const ml = data.ml || {};
+  const hasMl = ml.available && summary.risky_method_count != null;
 
-  function draw(q) {
-    tbody.replaceChildren();
-    const term = q.trim().toLowerCase();
-    const filtered = files.filter((f) => !term || String(f.file).toLowerCase().includes(term) || String(f.language || "").toLowerCase().includes(term));
-    filtered.slice(0, LIMIT).forEach((f) => {
-      const [color, cls] = complexityStyle(f.max_method_complexity || 0);
-      const warns = (f.warnings || []).length
-        ? h("div", { class: "warns" }, f.warnings.map((w) => h("span", { class: "badge b-warn", text: w })))
-        : h("span", { class: "badge b-ok", text: "Temiz" });
-      tbody.append(h("tr", null,
-        h("td", null, h("span", { class: "path", text: f.file })),
-        h("td", null, h("span", { class: "badge b-mute", text: (f.language || "—").toUpperCase() })),
-        h("td", { class: "m", text: f.non_empty_lines ?? "—" }),
-        h("td", { class: "m", text: f.method_count ?? "—" }),
-        h("td", null, h("div", { class: "cx" },
-          h("div", { class: "bar" }, h("span", { style: `width:${((f.max_method_complexity || 0) / maxC) * 100}%;background:${color}` })),
-          h("span", { class: "badge " + cls, text: f.max_method_complexity ?? "—" }))),
-        h("td", null, warns)));
-    });
-    if (!filtered.length) tbody.append(h("tr", null, h("td", { colspan: "6", class: "empty", text: "Eşleşen dosya yok." })));
-    count.textContent = filtered.length > LIMIT ? `${LIMIT} / ${filtered.length} dosya gösteriliyor` : `${filtered.length} dosya`;
+  body.append(renderSummaryCards(summary, hasMl));
+  if (ml.error) {
+    body.append(h("div", { class: "note" }, h("span", { text: "ML risk skoru hesaplanamadı: " + ml.error + ". Statik analiz sonuçları geçerli." })));
+  }
+  body.append(...renderFileTable(data.files || [], hasMl));
+  if (hasMl) {
+    body.append(renderRiskyMethods(data.methods || [], ml.threshold));
   }
 
-  const search = h("input", { class: "search", type: "search", placeholder: "Dosya veya dil ara…", "aria-label": "Dosya ara" });
-  search.addEventListener("input", () => draw(search.value));
-  body.append(h("div", { class: "tools" }, search, count));
-  body.append(h("div", { class: "tbl-wrap" }, h("table", null,
-    h("thead", null, h("tr", null,
-      h("th", { text: "Dosya" }), h("th", { text: "Dil" }), h("th", { class: "m", text: "Satır" }),
-      h("th", { class: "m", text: "Metot" }), h("th", { text: "En yüksek karmaşıklık" }), h("th", { text: "Uyarı" }))),
-    tbody)));
-  body.append(h("div", { class: "note" }, h("span", { text: "Statik analiz tamamlandı. Karmaşıklık renk kodları: <5 düşük, 5–9 orta, 10–19 yüksek, 20+ çok yüksek." })));
-  draw("");
+  let noteText = "Karmaşıklık renk kodları: <5 düşük, 5–9 orta, 10–19 yüksek, 20+ çok yüksek.";
+  if (hasMl) {
+    noteText += " ML riski: Python metotları için Defectors verisiyle eğitilen Random Forest modelinin kusur olasılığıdır. " +
+      "Karar eşiğini geçen metotlar Yüksek, doğrulama verisindeki en riskli %5'e girenler Çok yüksek olarak işaretlenir.";
+    if (ml.unscored_methods) noteText += ` ${ml.unscored_methods} metot (Python 3 olarak ayrıştırılamayan dosya) ML ile puanlanmadı.`;
+  }
+  body.append(h("div", { class: "note" }, h("span", { text: noteText })));
 }
 
 $("scanBtn").onclick = async () => {
@@ -1176,7 +1268,7 @@ function loadHistory() { try { return JSON.parse(localStorage.getItem(HKEY) || "
 function saveHistory(data) {
   const s = data.summary || {};
   const list = loadHistory();
-  list.unshift({ t: Date.now(), files: s.file_count, methods: s.method_count, long: s.long_file_count, complex: s.complex_method_count, names: (data.files || []).slice(0, 3).map((f) => f.file) });
+  list.unshift({ t: Date.now(), files: s.file_count, methods: s.method_count, long: s.long_file_count, complex: s.complex_method_count, risky: s.risky_method_count, names: (data.files || []).slice(0, 3).map((f) => f.file) });
   try { localStorage.setItem(HKEY, JSON.stringify(list.slice(0, 20))); } catch (e) {}
 }
 function renderHistory() {
@@ -1196,92 +1288,11 @@ function renderHistory() {
     const names = (r.names || []).join(", ");
     wrap.append(h("div", { class: "hist-i" },
       h("div", { class: "d" }, h("b", { text: new Date(r.t).toLocaleString("tr-TR", { dateStyle: "medium", timeStyle: "short" }) }), h("small", { text: names || "—" })),
-      ...[["Dosya", r.files], ["Metot", r.methods], ["Uzun dosya", r.long], ["Karmaşık", r.complex]].map(([l, v]) => h("div", { class: "v" }, h("b", { text: v ?? "—" }), h("small", { text: l })))));
+      ...[["Dosya", r.files], ["Metot", r.methods], ["Uzun dosya", r.long], ["Karmaşık", r.complex], ["Riskli (ML)", r.risky]].map(([l, v]) => h("div", { class: "v" }, h("b", { text: v ?? "—" }), h("small", { text: l })))));
   });
   body.append(wrap);
 }
 $("clearHist").onclick = () => { try { localStorage.removeItem(HKEY); } catch (e) {} renderHistory(); toast("Geçmiş temizlendi"); };
-
-/* ═════════ MODEL TAHMİN LOGIC ═════════ */
-const inputs = {};
-let actual = null;
-const LEVELS = {
-  "Dusuk": ["Düşük", "b-ok", "var(--ok)"],
-  "Orta": ["Orta", "b-warn", "var(--warn)"],
-  "Yuksek": ["Yüksek", "b-hot", "var(--hot)"],
-  "Cok yuksek": ["Çok yüksek", "b-bad", "var(--bad)"],
-};
-
-function buildForm() {
-  const form = $("featureForm");
-  form.replaceChildren();
-  (modelInfo.features || []).forEach((name) => {
-    const input = h("input", { type: "number", step: "any", value: "0", id: "f_" + name });
-    input.addEventListener("input", () => { actual = null; });
-    inputs[name] = input;
-    form.append(h("div", { class: "fld" }, h("label", { for: "f_" + name, text: name, title: name }), input));
-  });
-  ["sampleBtn", "resetBtn", "predictBtn"].forEach((id) => ($(id).disabled = false));
-}
-function fillInputs(metrics) {
-  Object.keys(inputs).forEach((k) => { inputs[k].value = metrics && metrics[k] != null ? metrics[k] : 0; });
-}
-
-function renderResult(res) {
-  const [label, badge, color] = LEVELS[res.risk_level] || [res.risk_level, "b-warn", "var(--warn)"];
-  const prob = Number(res.defect_probability) || 0;
-  const box = $("result");
-  box.replaceChildren();
-  const rg = h("div", { class: "res-ring" }, ring(prob / 100, { size: 164, stroke: 11, color }),
-    h("div", { class: "c" }, h("b", { text: "%" + prob }), h("small", { text: "kusur olasılığı" })));
-  const meterFill = h("span", { style: `width:0;background:${color}` });
-  const meter = h("div", { class: "meter" }, meterFill, h("i", { style: `left:calc(${(res.threshold * 100).toFixed(1)}% - 1.5px)` }));
-  requestAnimationFrame(() => requestAnimationFrame(() => { meterFill.style.width = Math.min(100, Math.max(0, prob)) + "%"; }));
-  box.append(h("div", { class: "res" },
-    rg,
-    h("div", { class: "res-badges" },
-      h("span", { class: "badge " + (res.prediction === "Kusurlu" ? "b-bad" : "b-ok"), text: res.prediction }),
-      h("span", { class: "badge " + badge, text: "Risk: " + label })),
-    meter,
-    h("div", { class: "meter-n", text: "Dikey çizgi karar eşiğini gösterir (%" + Math.round(res.threshold * 100) + ")." }),
-    actual !== null ? h("div", { class: "actual", text: "Bu örneğin veri setindeki gerçek etiketi: " + (actual ? "Kusurlu" : "Kusursuz") }) : null));
-}
-
-async function runPredict() {
-  const metrics = {};
-  for (const k of Object.keys(inputs)) {
-    const v = parseFloat(inputs[k].value);
-    if (Number.isNaN(v)) { toast("Eksik değer", k + " alanına sayısal değer girin."); inputs[k].focus(); return false; }
-    metrics[k] = v;
-  }
-  const btn = $("predictBtn");
-  btn.disabled = true; btn.textContent = "Hesaplanıyor…";
-  try {
-    const res = await api("/api/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(metrics) });
-    renderResult(res);
-    return true;
-  } catch (err) { toast("Tahmin yapılamadı", err.message); return false; }
-  finally { btn.disabled = false; btn.textContent = "Tahmin et"; }
-}
-$("predictBtn").onclick = runPredict;
-$("resetBtn").onclick = () => {
-  fillInputs(null); actual = null;
-  $("result").replaceChildren(h("div", { class: "res-empty" }, h("b", { text: "Henüz tahmin yapılmadı" }), h("span", { text: "Metrikleri girip “Tahmin et” butonuna basın." })));
-};
-$("sampleBtn").onclick = async () => {
-  try {
-    const s = await api("/api/sample");
-    fillInputs(s.metrics);
-    actual = null;
-    const ok = await runPredict();
-    if (ok) { actual = !!s.actual_defect; renderResultActual(); }
-  } catch (err) { toast("Örnek yüklenemedi", err.message); }
-};
-function renderResultActual() {
-  const r = $("result").querySelector(".res");
-  if (!r || r.querySelector(".actual")) return;
-  r.append(h("div", { class: "actual", text: "Bu örneğin veri setindeki gerçek etiketi: " + (actual ? "Kusurlu" : "Kusursuz") }));
-}
 
 /* ═════════ INIT / BAŞLATMA ═════════ */
 let waking;

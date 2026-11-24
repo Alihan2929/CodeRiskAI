@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.env
+.vscode/
+
+# Not: models/*.joblib, reports/ ve data/ bilerek HARIC TUTULMUYOR.
+# Uygulama (ve Render dagitimi) calisirken model dosyasina, raporlara
+# ve data/processed/defectors/time/test.parquet dosyasina ihtiyac duyar.
+
+# Defectors ham verisi ~2 GB; GitHub'a konmaz. Indirilip data/raw/ altina koyulur.
+data/raw/line_bug_prediction_splits/
+data/raw/jit_bug_prediction_splits/
+
+# Yerel arac ayarlari
+.claude/
