@@ -1,0 +1,19 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+
+data/raw/
+reports/
+models/*.joblib
+
+.vscode/
+
+venv/
+
+# Defectors ham verisi ~2 GB; GitHub'a konmaz
+data/raw/line_bug_prediction_splits/
+data/raw/jit_bug_prediction_splits/
+
+# Yerel arac ayarlari
+.claude/
