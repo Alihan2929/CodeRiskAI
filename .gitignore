@@ -1,0 +1,21 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Gizli bilgiler
+.env
+
+# Ham ve buyuk veri (GitHub'a konmaz)
+data/raw/
+*.parquet
+*.parquet.gzip
+
+# Yeni egitilen modeller (buyuk dosyalar)
+models/*.joblib
+
+# IDE
+.vscode/
+.idea/
+.idea/
