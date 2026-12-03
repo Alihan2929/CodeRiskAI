@@ -27,47 +27,69 @@ val = pd.read_parquet("data/processed/val_metotlar.parquet")
 tum_ozellikler = [kolon for kolon in train.columns if kolon not in bilgi_kolonlari + [hedef]]
 
 y_train = train[hedef]
-y_val = val[hedef]
 
 print("Train metot sayisi:", len(train), "| hatali orani:", round(y_train.mean(), 4))
-print("Val metot sayisi:", len(val), "| hatali orani:", round(y_val.mean(), 4))
+print("Val metot sayisi:", len(val), "| hatali orani:", round(val[hedef].mean(), 4))
 print("Ozellik sayisi:", len(tum_ozellikler))
-print("Rastgele tahminin PR-AUC degeri:", round(y_val.mean(), 4))
 
-sonuclar = []
+# Val'deki hangi dosyalar train'de hic gorulmedi?
+# Orneklem degil TAM train'e bakiyoruz: model ileride tam train ile egitilecek,
+# "gorulmemis" demek icin en kati olcu bu.
+tam_train_dosyalar = pd.read_parquet("data/processed/train_metotlar.parquet", columns=["repo", "filepath"])
+gorulen_dosyalar = set(zip(tam_train_dosyalar["repo"], tam_train_dosyalar["filepath"]))
+val["gorulmus_dosya"] = [
+    (repo, yol) in gorulen_dosyalar for repo, yol in zip(val["repo"], val["filepath"])
+]
+gorulmemis = ~val["gorulmus_dosya"]
+
+print(
+    "Val'de train'de hic gorulmemis dosyalardan gelen metot:",
+    gorulmemis.sum(),
+    f"({round(gorulmemis.mean() * 100, 1)}%)",
+    "| hatali orani:",
+    round(val.loc[gorulmemis, hedef].mean(), 4),
+)
+
+# Her yontemin val'deki skorlarini (risk puanlarini) topla
+skorlar = {}
 
 # 1) Baseline: her ozellik tek basina risk skoru (model yok). Bos degerler 0 kabul edilir.
 en_iyi_ozellik, en_iyi_pr = None, 0
 for ozellik in tum_ozellikler:
-    roc, pr = Skorla(y_val, val[ozellik].fillna(0))
+    _, pr = Skorla(val[hedef], val[ozellik].fillna(0))
     if pr > en_iyi_pr:
         en_iyi_ozellik, en_iyi_pr = ozellik, pr
-        en_iyi_roc = roc
-sonuclar.append((f"baseline: {en_iyi_ozellik}", en_iyi_roc, en_iyi_pr))
+skorlar[f"baseline: {en_iyi_ozellik}"] = val[en_iyi_ozellik].fillna(0)
 
 # 2) Eski model: sadece 5 lizard ozelligi
-baslangic = time.time()
 eski_model = Model_Egit(train[lizard_ozellikler], y_train)
-roc, pr = Skorla(y_val, eski_model.predict_proba(val[lizard_ozellikler])[:, 1])
-sonuclar.append(("model: 5 lizard ozelligi", roc, pr))
-print("\nEski model egitim suresi (sn):", round(time.time() - baslangic, 1))
+skorlar["model: 5 lizard ozelligi"] = eski_model.predict_proba(val[lizard_ozellikler])[:, 1]
 
 # 3) Yeni model: tum ozellikler
 baslangic = time.time()
 yeni_model = Model_Egit(train[tum_ozellikler], y_train)
-yeni_olasiliklar = yeni_model.predict_proba(val[tum_ozellikler])[:, 1]
-roc, pr = Skorla(y_val, yeni_olasiliklar)
-sonuclar.append((f"model: {len(tum_ozellikler)} ozellik", roc, pr))
+skorlar[f"model: {len(tum_ozellikler)} ozellik"] = yeni_model.predict_proba(val[tum_ozellikler])[:, 1]
 print("Yeni model egitim suresi (sn):", round(time.time() - baslangic, 1))
 
-print("\n=== Karsilastirma (val) ===")
-print(f"{'':35} {'ROC-AUC':>8} {'PR-AUC':>8}")
-for ad, roc, pr in sonuclar:
-    print(f"{ad:35} {roc:8.4f} {pr:8.4f}")
+# 4) Dosya ozellikleri haric model: metodun kendisinden ne kadar bilgi geliyor?
+dosya_ozellikleri = ["dosya_nloc", "dosya_metot_sayisi"]
+metot_ozellikleri = [oz for oz in tum_ozellikler if oz not in dosya_ozellikleri]
+metot_model = Model_Egit(train[metot_ozellikleri], y_train)
+skorlar[f"model: {len(metot_ozellikleri)} ozellik (dosya haric)"] = metot_model.predict_proba(
+    val[metot_ozellikleri]
+)[:, 1]
+
+for baslik, maske in [("TUM VAL", slice(None)), ("SADECE TRAIN'DE GORULMEMIS DOSYALAR", gorulmemis)]:
+    y = val.loc[maske, hedef]
+    print(f"\n=== {baslik} | rastgele PR-AUC: {round(y.mean(), 4)} ===")
+    print(f"{'':42} {'ROC-AUC':>8} {'PR-AUC':>8}")
+    for ad, skor in skorlar.items():
+        roc, pr = Skorla(y, pd.Series(skor, index=val.index)[maske])
+        print(f"{ad:42} {roc:8.4f} {pr:8.4f}")
 
 # Hangi ozellikler ise yariyor? Bir ozelligin degerleri karistirilinca
 # PR-AUC ne kadar dusuyorsa o ozellik o kadar onemlidir (permutation importance).
-print("\n=== Ozellik onemi (permutation importance, val'den 50.000 metot) ===")
+print("\n=== Ozellik onemi (32 ozellikli model, val'den 50.000 metot) ===")
 val_ornek = val.sample(n=50000, random_state=42)
 onem = permutation_importance(
     yeni_model,
@@ -78,5 +100,5 @@ onem = permutation_importance(
     random_state=42,
 )
 onem_tablosu = pd.Series(onem.importances_mean, index=tum_ozellikler).sort_values(ascending=False)
-for ozellik, deger in onem_tablosu.head(15).items():
+for ozellik, deger in onem_tablosu.head(10).items():
     print(f"{ozellik:25} {deger:8.4f}")
