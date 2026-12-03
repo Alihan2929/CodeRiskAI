@@ -5,12 +5,20 @@ import pandas as pd
 from label_methods import Metotlari_Cikar
 
 
-def Split_Isle(split):
+def Split_Isle(split, ornek_dosya_sayisi=None):
+    """Bir split'teki dosyalari metotlara ayirip ozellikleri ve etiketleri kaydeder.
+    ornek_dosya_sayisi verilirse split'ten o kadar dosya rastgele secilir
+    ve cikti dosyasinin adina "_ornek" eklenir (tam veri dosyasinin uzerine yazilmaz)."""
     veri_yolu = f"data/raw/line_bug_prediction_splits/time/{split}.parquet.gzip"
-    cikti_yolu = f"data/processed/{split}_metotlar.parquet"
+    ek = "_ornek" if ornek_dosya_sayisi else ""
+    cikti_yolu = f"data/processed/{split}_metotlar{ek}.parquet"
 
     print(f"\n=== {split} ===")
     df = pd.read_parquet(veri_yolu)
+
+    if ornek_dosya_sayisi:
+        df = df.sample(n=ornek_dosya_sayisi, random_state=42)
+        print(f"Rastgele {ornek_dosya_sayisi} dosya secildi.")
 
     baslangic = time.time()
     tum_metotlar = []
@@ -18,7 +26,7 @@ def Split_Isle(split):
     hatali_dosya_sayisi = 0
 
     for sira, satir in enumerate(df.itertuples()):
-        if sira % 5000 == 0:
+        if sira % 1000 == 0:
             gecen = round(time.time() - baslangic)
             print(f"{sira} / {len(df)} dosya islendi... ({gecen} sn)")
 
@@ -54,5 +62,7 @@ def Split_Isle(split):
 
 
 if __name__ == "__main__":
-    for split in ["val", "test", "train"]:
-        Split_Isle(split)
+    # Deneme asamasi: train'den 20.000 dosyalik orneklem, val'in tamami.
+    # Test'e en sona kadar dokunmuyoruz.
+    Split_Isle("train", ornek_dosya_sayisi=20000)
+    Split_Isle("val")
