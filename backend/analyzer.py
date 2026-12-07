@@ -2,6 +2,11 @@ from pathlib import Path
 
 import lizard
 
+try:
+    from .metot_risk import Metot_Risklerini_Hesapla, Model_Bilgisi
+except ImportError:
+    from metot_risk import Metot_Risklerini_Hesapla, Model_Bilgisi
+
 SKIP_DIRS = {
     ".git", "build", "dist", "out", "target", ".venv", "venv",
     "node_modules", "__pycache__", "site-packages",
@@ -40,6 +45,15 @@ def analyze_project(project_path: Path) -> dict:
             non_empty_lines = sum(1 for line in source.splitlines() if line.strip())
             functions = list(analysis.function_list)
             max_complexity = max((f.cyclomatic_complexity for f in functions), default=0)
+
+            # ML risk skoru (sadece Python). Hata olursa statik analiz yine dondurulur.
+            ml_risks, ml_error = None, None
+            try:
+                ml_risks = Metot_Risklerini_Hesapla(rel_file, source)
+            except Exception as exc:
+                ml_error = str(exc)
+            if ml_risks is not None and [r["method"] for r in ml_risks] != [f.name for f in functions]:
+                ml_risks, ml_error = None, "Metot listesi eslesmedi"
             long_methods = sum(1 for f in functions if f.nloc >= METHOD_LINES_LIMIT)
 
             warnings = []
@@ -60,8 +74,11 @@ def analyze_project(project_path: Path) -> dict:
                 "long_file_warning": non_empty_lines >= FILE_LINES_LIMIT,
                 "complex_method_warning": max_complexity >= COMPLEXITY_LIMIT,
                 "warnings": warnings,
+                "max_ml_risk_score": max((r["ml_risk_score"] for r in ml_risks), default=None) if ml_risks else None,
+                "ml_error": ml_error,
             })
-            for fn in functions:
+            for index, fn in enumerate(functions):
+                ml = ml_risks[index] if ml_risks else {}
                 methods.append({
                     "file": rel_file,
                     "language": language,
@@ -72,6 +89,9 @@ def analyze_project(project_path: Path) -> dict:
                     "cyclomatic_complexity": fn.cyclomatic_complexity,
                     "complexity_warning": fn.cyclomatic_complexity >= COMPLEXITY_LIMIT,
                     "long_method_warning": fn.nloc >= METHOD_LINES_LIMIT,
+                    "ml_probability": ml.get("ml_probability"),
+                    "ml_risk_score": ml.get("ml_risk_score"),
+                    "ml_risk_level": ml.get("ml_risk_level"),
                 })
         except Exception as exc:  # tek bir bozuk dosya tum analizi durdurmasin
             files.append({
@@ -86,6 +106,9 @@ def analyze_project(project_path: Path) -> dict:
     for item in files:
         languages[item["language"]] = languages.get(item["language"], 0) + 1
 
+    scored = [m for m in methods if m.get("ml_risk_score") is not None]
+    top_risky = sorted(scored, key=lambda m: m["ml_probability"], reverse=True)[:10]
+
     return {
         "files": files,
         "methods": methods,
@@ -97,6 +120,14 @@ def analyze_project(project_path: Path) -> dict:
             "complex_method_count": sum(bool(m.get("complexity_warning")) for m in methods),
             "long_method_count": sum(bool(m.get("long_method_warning")) for m in methods),
             "languages": languages,
+            "ml_model": Model_Bilgisi(),
+            "ml_scored_method_count": len(scored),
+            "high_risk_method_count": sum(m["ml_risk_score"] >= 80 for m in scored),
+            "top_risky_methods": [
+                {key: m[key] for key in ("file", "method", "start_line", "end_line",
+                                         "ml_risk_score", "ml_risk_level", "ml_probability")}
+                for m in top_risky
+            ],
         },
     }
 
