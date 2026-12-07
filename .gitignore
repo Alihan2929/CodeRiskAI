@@ -1,19 +1,26 @@
+# Python
 .venv/
+venv/
 __pycache__/
 *.py[cod]
+
+# Gizli bilgiler
 .env
 
+# Ham ve buyuk veri (GitHub'a konmaz)
 data/raw/
-reports/
+*.parquet
+*.parquet.gzip
+
+# Yeni egitilen modeller (buyuk dosyalar)
 models/*.joblib
 
+# Raporlar
+reports/
+
+# IDE
 .vscode/
-
-venv/
-
-# Defectors ham verisi ~2 GB; GitHub'a konmaz
-data/raw/line_bug_prediction_splits/
-data/raw/jit_bug_prediction_splits/
+.idea/
 
 # Yerel arac ayarlari
 .claude/
