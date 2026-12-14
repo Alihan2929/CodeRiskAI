@@ -1,0 +1,4 @@
+model,roc_auc,pr_auc,sure_sn
+Lojistik Regresyon,0.6374,0.0269,6.7844
+Random Forest,0.6396,0.0238,39.458
+HistGradientBoosting,0.6437,0.0258,7.1731

@@ -1,0 +1,67 @@
+repo,model,metot_sayisi,hatali_orani,roc_auc,pr_auc,pr_auc_kazanci
+airflow,Lojistik Regresyon,16644,0.0516,0.6209,0.0779,1.5119
+airflow,Random Forest,16644,0.0516,0.6069,0.0789,1.531
+airflow,HistGradientBoosting,16644,0.0516,0.6218,0.0771,1.4949
+ansible,Lojistik Regresyon,63551,0.0552,0.6399,0.0994,1.8021
+ansible,Random Forest,63551,0.0552,0.6197,0.0901,1.6345
+ansible,HistGradientBoosting,63551,0.0552,0.6357,0.0898,1.6281
+celery,Lojistik Regresyon,9797,0.0219,0.6575,0.0468,2.1309
+celery,Random Forest,9797,0.0219,0.6084,0.0361,1.6432
+celery,HistGradientBoosting,9797,0.0219,0.633,0.0463,2.1096
+core,Lojistik Regresyon,45782,0.1071,0.6273,0.1639,1.5302
+core,Random Forest,45782,0.1071,0.6008,0.1528,1.4264
+core,HistGradientBoosting,45782,0.1071,0.6181,0.1551,1.4486
+cpython,Lojistik Regresyon,32097,0.0165,0.6279,0.0333,2.0206
+cpython,Random Forest,32097,0.0165,0.5845,0.0299,1.8121
+cpython,HistGradientBoosting,32097,0.0165,0.6554,0.0376,2.2819
+django,Lojistik Regresyon,37272,0.0301,0.6195,0.0524,1.7401
+django,Random Forest,37272,0.0301,0.5817,0.0433,1.4362
+django,HistGradientBoosting,37272,0.0301,0.6289,0.0535,1.7762
+django-rest-framework,Lojistik Regresyon,1153,0.0338,0.6872,0.0683,2.0178
+django-rest-framework,Random Forest,1153,0.0338,0.6542,0.0593,1.7538
+django-rest-framework,HistGradientBoosting,1153,0.0338,0.6619,0.0652,1.9286
+jax,Lojistik Regresyon,5211,0.0486,0.5238,0.0711,1.4654
+jax,Random Forest,5211,0.0486,0.5434,0.061,1.2554
+jax,HistGradientBoosting,5211,0.0486,0.5521,0.071,1.4627
+lightning,Lojistik Regresyon,16419,0.0635,0.623,0.0988,1.555
+lightning,Random Forest,16419,0.0635,0.5945,0.1006,1.5831
+lightning,HistGradientBoosting,16419,0.0635,0.6171,0.1027,1.6163
+localstack,Lojistik Regresyon,5005,0.0302,0.6621,0.1025,3.3961
+localstack,Random Forest,5005,0.0302,0.6203,0.0645,2.1365
+localstack,HistGradientBoosting,5005,0.0302,0.6548,0.0683,2.2636
+numpy,Lojistik Regresyon,3235,0.0325,0.6612,0.1019,3.1397
+numpy,Random Forest,3235,0.0325,0.6311,0.1141,3.515
+numpy,HistGradientBoosting,3235,0.0325,0.6445,0.133,4.0986
+openpilot,Lojistik Regresyon,785,0.0879,0.7345,0.1847,2.1014
+openpilot,Random Forest,785,0.0879,0.7054,0.1689,1.9217
+openpilot,HistGradientBoosting,785,0.0879,0.7358,0.1901,2.1633
+pandas,Lojistik Regresyon,119500,0.0183,0.6311,0.0318,1.7328
+pandas,Random Forest,119500,0.0183,0.6006,0.0294,1.6035
+pandas,HistGradientBoosting,119500,0.0183,0.6333,0.0321,1.7534
+poetry,Lojistik Regresyon,1898,0.1022,0.6598,0.1823,1.7838
+poetry,Random Forest,1898,0.1022,0.6368,0.1674,1.6377
+poetry,HistGradientBoosting,1898,0.1022,0.6637,0.165,1.6147
+ray,Lojistik Regresyon,23890,0.0701,0.6027,0.109,1.5549
+ray,Random Forest,23890,0.0701,0.5783,0.095,1.3551
+ray,HistGradientBoosting,23890,0.0701,0.6066,0.1088,1.5525
+redash,Lojistik Regresyon,1251,0.0336,0.7029,0.0873,2.6009
+redash,Random Forest,1251,0.0336,0.6832,0.1005,2.9944
+redash,HistGradientBoosting,1251,0.0336,0.6954,0.1297,3.8634
+scikit-learn,Lojistik Regresyon,7581,0.0645,0.6001,0.0982,1.5224
+scikit-learn,Random Forest,7581,0.0645,0.5659,0.0876,1.3574
+scikit-learn,HistGradientBoosting,7581,0.0645,0.5846,0.1003,1.5556
+scrapy,Lojistik Regresyon,586,0.0683,0.7689,0.1876,2.7487
+scrapy,Random Forest,586,0.0683,0.7458,0.1715,2.5129
+scrapy,HistGradientBoosting,586,0.0683,0.7752,0.1969,2.8843
+sentry,Lojistik Regresyon,37803,0.0586,0.6304,0.1004,1.7143
+sentry,Random Forest,37803,0.0586,0.6282,0.0978,1.6695
+sentry,HistGradientBoosting,37803,0.0586,0.637,0.0997,1.7018
+spaCy,Lojistik Regresyon,2751,0.0683,0.6898,0.1833,2.6822
+spaCy,Random Forest,2751,0.0683,0.645,0.1679,2.4563
+spaCy,HistGradientBoosting,2751,0.0683,0.6867,0.1651,2.416
+transformers,Lojistik Regresyon,5024,0.0193,0.7589,0.0588,3.0459
+transformers,Random Forest,5024,0.0193,0.6125,0.0391,2.0273
+transformers,HistGradientBoosting,5024,0.0193,0.7472,0.0506,2.6204
+yolov5,Lojistik Regresyon,1979,0.0667,0.7379,0.2013,3.0186
+yolov5,Random Forest,1979,0.0667,0.6617,0.1786,2.677
+yolov5,HistGradientBoosting,1979,0.0667,0.7108,0.1721,2.5798
