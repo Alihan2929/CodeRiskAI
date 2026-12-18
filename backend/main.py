@@ -16,7 +16,7 @@ except ImportError:
     import model_service
 
 ROOT = Path(__file__).resolve().parent.parent
-app = FastAPI(title="CodeRiskAI API", version="0.2.0")
+app = FastAPI(title="CodeRiskAI API", version="0.3.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -45,17 +45,18 @@ def model_info():
 
 
 @app.get("/api/sample")
-def sample():
+def sample(index: int | None = None):
     try:
-        return model_service.get_sample()
+        return model_service.get_sample(index)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
 
 
 @app.post("/api/predict")
-def predict(metrics: dict = Body(...)):
+def predict(payload: dict = Body(...)):
+    """Govde: {"code": "<python kodu>", "filename": "istege_bagli.py"}"""
     try:
-        return model_service.predict(metrics)
+        return model_service.predict_code(payload.get("code"), str(payload.get("filename") or "kod.py"))
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc))
     except ValueError as exc:
